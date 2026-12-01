@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Web Maps Sandbox - Mobile Tutorial</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@2.0.0-alpha.1/dist/leaflet.css"
+      crossorigin=""
+    />
+    <style>
+      html,
+      body,
+      #map {
+        height: 100%;
+        width: 100vw;
+        margin: 0;
+      }
+
+      body {
+        position: relative;
+        overflow: hidden;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+      }
+
+      .mobile-card {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        right: 1rem;
+        z-index: 1000;
+        max-width: 24rem;
+        padding: 1rem 1.25rem;
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 0.75rem 2rem rgba(18, 38, 58, 0.18);
+      }
+
+      .mobile-card h1,
+      .mobile-card p {
+        margin: 0;
+      }
+
+      .mobile-card h1 {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .mobile-card p {
+        color: #3b4d61;
+        font-size: 0.95rem;
+      }
+
+      .mobile-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .mobile-actions button {
+        border: none;
+        border-radius: 999px;
+        padding: 0.6rem 1rem;
+        background: #0d6efd;
+        color: #ffffff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .mobile-status {
+        color: #3b4d61;
+        font-size: 0.9rem;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "leaflet": "https://unpkg.com/leaflet@2.0.0-alpha.1/dist/leaflet.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <aside class="mobile-card">
+      <h1>Leaflet 2.0.0-alpha.1 mobile tutorial</h1>
+      <p>
+        Fullscreen mobile map centered on Rua Júlio de Castilhos, 925 -
+        São&nbsp;Paulo/SP, with geolocation adapted from the Leaflet mobile
+        tutorial.
+      </p>
+      <div class="mobile-actions">
+        <button type="button" id="locate-me">Locate me</button>
+        <span class="mobile-status" id="status">Showing the requested address.</span>
+      </div>
+    </aside>
+    <div id="map" aria-label="Leaflet mobile tutorial map"></div>
+    <script type="module">
+      import { Circle, LeafletMap, Marker, Popup, TileLayer } from 'leaflet'
+
+      const addressCenter = [-23.5417291, -46.5949272]
+      const status = document.querySelector('#status')
+      const locateButton = document.querySelector('#locate-me')
+
+      const map = new LeafletMap('map').setView(addressCenter, 16)
+
+      new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map)
+
+      new Marker(addressCenter)
+        .addTo(map)
+        .bindPopup(
+          '<b>Rua Júlio de Castilhos, 925</b><br>Requested default center in São Paulo.',
+        )
+        .openPopup()
+
+      let locationMarker
+      let locationCircle
+      const popup = new Popup()
+
+      function setStatus(message) {
+        if (status) {
+          status.textContent = message
+        }
+      }
+
+      function onLocationFound(event) {
+        const radius = event.accuracy / 2
+
+        locationMarker?.remove()
+        locationCircle?.remove()
+
+        locationMarker = new Marker(event.latlng)
+          .addTo(map)
+          .bindPopup(`You are within ${Math.round(radius)} meters from this point`)
+          .openPopup()
+
+        locationCircle = new Circle(event.latlng, {
+          radius,
+        }).addTo(map)
+
+        setStatus('Location found. The map has been updated to your current position.')
+      }
+
+      function onLocationError(event) {
+        popup
+          .setLatLng(addressCenter)
+          .setContent(`Location access failed: ${event.message}`)
+          .openOn(map)
+
+        map.setView(addressCenter, 16)
+        setStatus('Location access failed. Still centered on the requested address.')
+      }
+
+      map.on('locationfound', onLocationFound)
+      map.on('locationerror', onLocationError)
+
+      locateButton?.addEventListener('click', () => {
+        setStatus('Requesting your current location...')
+        map.locate({ setView: true, maxZoom: 16 })
+      })
+    </script>
+  </body>
+</html>

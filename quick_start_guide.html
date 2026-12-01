@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Maps Sandbox - Quick Start Guide</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@2.0.0-alpha.1/dist/leaflet.css"
+      crossorigin=""
+    />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        position: relative;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+        background: #ffffff;
+      }
+
+      #map {
+        width: 100%;
+        height: 100%;
+      }
+
+      .guide-card {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 1000;
+        max-width: 22rem;
+        padding: 1rem 1.25rem;
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 0.75rem 2rem rgba(18, 38, 58, 0.18);
+      }
+
+      .guide-card h1,
+      .guide-card p {
+        margin: 0;
+      }
+
+      .guide-card h1 {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .guide-card p {
+        color: #3b4d61;
+        font-size: 0.95rem;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "leaflet": "https://unpkg.com/leaflet@2.0.0-alpha.1/dist/leaflet.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <aside class="guide-card">
+      <h1>Leaflet 2.0.0-alpha.1 quick start</h1>
+      <p>
+        Tutorial map centered on Rua Júlio de Castilhos, 925 - São Paulo/SP,
+        with marker, circle, polygon, popup, and click interaction.
+      </p>
+    </aside>
+    <div id="map" aria-label="Leaflet quick start map"></div>
+    <script type="module">
+      import {
+        Circle,
+        LeafletMap,
+        Marker,
+        Polygon,
+        Popup,
+        TileLayer,
+      } from 'leaflet'
+
+      const addressCenter = [-23.5417291, -46.5949272]
+
+      const map = new LeafletMap('map').setView(addressCenter, 16)
+
+      new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map)
+
+      const marker = new Marker(addressCenter).addTo(map)
+      const circle = new Circle([-23.54095, -46.59615], {
+        color: 'red',
+        fillColor: '#f03',
+        fillOpacity: 0.5,
+        radius: 120,
+      }).addTo(map)
+      const polygon = new Polygon([
+        [-23.54275, -46.59395],
+        [-23.54355, -46.59185],
+        [-23.5415, -46.5911],
+      ]).addTo(map)
+
+      marker
+        .bindPopup(
+          '<b>Rua Júlio de Castilhos, 925</b><br>Centered on the requested address in São Paulo.',
+        )
+        .openPopup()
+      circle.bindPopup('Example circle from the Leaflet quick-start tutorial.')
+      polygon.bindPopup('Example polygon from the Leaflet quick-start tutorial.')
+
+      const popup = new Popup()
+        .setLatLng([-23.5407, -46.5937])
+        .setContent('I am a standalone popup adapted for Leaflet 2.0.0-alpha.1.')
+        .openOn(map)
+
+      function onMapClick(event) {
+        popup
+          .setLatLng(event.latlng)
+          .setContent(`You clicked the map at ${event.latlng.toString()}`)
+          .openOn(map)
+      }
+
+      map.on('click', onMapClick)
+    </script>
+  </body>
+</html>

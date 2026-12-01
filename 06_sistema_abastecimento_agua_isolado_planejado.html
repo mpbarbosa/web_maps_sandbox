@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Maps Sandbox - 06 Sistema Abastecimento Agua Isolado Planejado</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-alpha.1/dist/leaflet.css" crossorigin="" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        position: relative;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #ffffff;
+      }
+
+      #map {
+        width: 100%;
+        height: 100%;
+      }
+
+      .guide-card {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 1000;
+        max-width: 26rem;
+        padding: 1rem 1.25rem;
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 0.75rem 2rem rgba(18, 38, 58, 0.18);
+      }
+
+      .guide-card h1,
+      .guide-card p {
+        margin: 0;
+      }
+
+      .guide-card h1 {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .guide-card p {
+        color: #3b4d61;
+        font-size: 0.95rem;
+      }
+
+      .guide-status {
+        margin-top: 0.75rem;
+        color: #3b4d61;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="guide-card">
+      <h1>Leaflet 2.0.0-alpha.1 06 Sistema Abastecimento Agua Isolado Planejado</h1>
+      <p>
+        GeoJSON tutorial adapted to load <code>06_Sistema_Abastecimento_Agua_Isolado_Planejado.geojson</code> from
+        <code>nucleo-digital/sp-mapas</code>, centered on Pátio do Colégio in São Paulo.
+      </p>
+      <div id="status" class="guide-status">Loading 06 Sistema Abastecimento Agua Isolado Planejado...</div>
+    </aside>
+    <div id="map" aria-label="06 Sistema Abastecimento Agua Isolado Planejado GeoJSON map"></div>
+    <script type="module">
+      import { initializeGeoJsonDatasetPage } from '/src/lib/geojsonDatasetPage.ts'
+
+      void initializeGeoJsonDatasetPage({
+        datasetLabel: "06 Sistema Abastecimento Agua Isolado Planejado",
+        datasetUrl: "https://raw.githubusercontent.com/nucleo-digital/sp-mapas/master/mapas/06_Sistema_Abastecimento_Agua_Isolado_Planejado.geojson",
+        description: "06 Sistema Abastecimento Agua Isolado Planejado tutorial page centered on Pátio do Colégio in São Paulo.",
+        mapElementId: 'map',
+        statusElementId: 'status',
+        center: [-23.5481, -46.6325],
+        zoom: 10,
+      }).catch((error) => {
+        const statusElement = document.querySelector('#status')
+
+        if (statusElement) {
+          statusElement.textContent = error.message
+        }
+
+        throw error
+      })
+    </script>
+  </body>
+</html>
